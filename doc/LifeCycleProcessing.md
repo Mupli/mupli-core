@@ -1,15 +1,25 @@
 
+Inhritance Structure ("api" example):
+apps.json
+    - APP: api          - reads  /app/{appname}/{api} 
+        - api           - then reads api/src
+        - m2.init       - m2/src  (appPath)
+            - api       - m2/src/api
+            - m1.init   - m1/src (appPath)
+                - api   - m1/src/api
 
 ## Lifecycles 
 
 - init 
 - services 
+- contexts (only root modules use this. note "security" i added ctx level )
 - routes 
 
+Note: why context step is only on root
+    - we would end up with a lot of replication for every request
 
 ### Example inheritance structure: 
 root (apps.json) -> M2 -> M1
-
 
 ###  Before Init 
 
@@ -42,8 +52,9 @@ Processing starts from the root overriding previous configs.
 ## Api examples 
 
 
-    /**
-     * @param {*} registry 
+    /*
+     * @param {string} appName
+     * @param {BootConfig} config 
      * @param {NamespaceContext} ctxData 
      */
-    async init(appName, config, ctxData) {
+    async init(appName, config, ctxData) {...}

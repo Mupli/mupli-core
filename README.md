@@ -17,18 +17,19 @@ Over a decade-long career, repetitive tasks like user registration and email man
 
 ```javascript 
 
-const app1 = Mupli.init()
+const app1 = Mupli.app()
     .name("app1")
     .host("www.app1.com")
-    .modules(["users", "page"]);
+    .use(["users", "page"]);
 
-const app2 = Mupli.init()
+const app2 = Mupli.app()
     .name("app2")
     .host("mail.app2.com")
-    .modules(["mail", "page"]);
+    .use(["mail", "page"]);
 
 
 const server = Mupli.init()
+    .modules([mailModule, customUses, pageModule])
     .loadApp(app1)
     .loadApp(app2)
     .listen(3000);
@@ -101,6 +102,12 @@ You can also set override port:
 node app/app.js tags=dev,sit,some-other port=14515
 ```
 port added to allow multiple applications on run. (e.g. Docker deplyment or testing)
+
+You can also run base profiling:
+
+```bash
+node app/app.js tags=dev opts=prof
+```
 
 ### Project Structure
 
@@ -182,22 +189,23 @@ async function _createOrUpdateUser({req, userService}) {
 
 1. **Process Inheritance Modules**: Handles module inheritance.
 2. **Init**: Initialize the application with `appName` and `bootConfig`.
-3. **Services**: Initialize services with `bootConfig` and `ctx`.
+3. **Services**: Initialize services with `BootConfig` and `serviceCtx`.
 4. **Module Extensions**: Apply module extensions using `appName`.
-5. **Routes**: Set up routes using `appConfig` and `serviceCtx`.
+4. **middleware**: Init middlewares `appName`, `bootConfig`.
+5. **Routes**: Set up routes using `BootConfig` and `serviceCtx` and `NamespaceContext`.
 
 #### Invocation Steps
 
 1. **Dispatch**: (TODO)
 2. **Context**: Set up request context.
-3. **Middlewares**: Apply global middlewares.
+3. **Middlewares**: Apply global middlewares (`ProxyCtx`).
 4. **Action**: Execute route action.
 5. **OnError**: Handle errors.
 
 ### WebSocket Invocation Steps
 
 1. **WS Context**: Set up WebSocket context.
-2. **WS Middlewares**: Apply WebSocket middlewares.
+2. **WS Middlewares**: Apply WebSocket middlewares (`appName`, `bootConfig`).
 3. **Action**: Execute WebSocket action.
 4. **OnError**: Handle WebSocket errors.
 
@@ -244,7 +252,7 @@ export const myModule = {
     // appPath = path.dirname(fileURLToPath(import.meta.url)) + "/src";
 
     moduleName: "myModuleName",
-    routes: (appName, serviceCtx) => {
+    routes: ({appName}, serviceCtx, nsContext) => {
         return {
             "/page": (ctx) => {
                 return "OK";
@@ -344,7 +352,7 @@ export const usersModule = {
 export const myModule = {
     moduleName: "myModuleName",
 
-    init(appName) {
+    init(appName, securityCtx, nsCtx) {
         // Initialization logic
     },
 
@@ -368,7 +376,7 @@ export const myModule = {
         }
     ],
 
-    routes: (appName, serviceCtx) => {
+    routes: (bootConfig, serviceCtx, nsCtx) => {
         return {
             "/page": [
                 localMiddleware,
