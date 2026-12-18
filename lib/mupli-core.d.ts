@@ -26,6 +26,12 @@ export class Mupli {
 
   static init(appPath?: string): Mupli;
 
+
+  /**
+   * possible values  ["INFO", "WARN", "ERROR"]
+   * @param {string[]} loggerConfig  
+   */
+  loggerLevel(loggerConfig): Mupli;
   hostNamesToAppCalculation(): void;
   loadApp(nameOrObject: string | Mupli): Mupli;
   loadDefaultModules(): Mupli;

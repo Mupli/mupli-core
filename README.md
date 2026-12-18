@@ -191,7 +191,7 @@ async function _createOrUpdateUser({req, userService}) {
 2. **Init**: Initialize the application with `appName` and `bootConfig`.
 3. **Services**: Initialize services with `BootConfig` and `serviceCtx`.
 4. **Module Extensions**: Apply module extensions using `appName`.
-4. **middleware**: Init middlewares `appName`, `bootConfig`.
+4. **middleware**: Init middlewares with `appName`, `bootConfig`.
 5. **Routes**: Set up routes using `BootConfig` and `serviceCtx` and `NamespaceContext`.
 
 #### Invocation Steps
